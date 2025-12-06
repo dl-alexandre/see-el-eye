@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project Metadata Schema",
+  "description": "Schema for introspected project metadata collected from ecosystems",
+  "type": "object",
+  "required": ["path", "ecosystems", "detected_at"],
+  "properties": {
+    "path": {
+      "type": "string",
+      "description": "Absolute path to the project root"
+    },
+    "ecosystems": {
+      "type": "array",
+      "description": "List of detected ecosystems in the project",
+      "items": {
+        "$ref": "#/definitions/EcosystemMetadata"
+      }
+    },
+    "detected_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Timestamp when detection occurred (RFC3339)"
+    }
+  },
+  "definitions": {
+    "EcosystemMetadata": {
+      "type": "object",
+      "required": ["name", "status", "manifests", "manifest_count"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Ecosystem name (e.g., nodejs, rust, go, python, java, ruby, php, dart, swift)"
+        },
+        "status": {
+          "$ref": "#/definitions/IntrospectionStatus"
+        },
+        "manifests": {
+          "type": "array",
+          "description": "Paths to manifest files found",
+          "items": {
+            "type": "string"
+          }
+        },
+        "manifest_count": {
+          "type": "integer",
+          "description": "Total count of manifests found",
+          "minimum": 0
+        },
+        "properties": {
+          "type": "object",
+          "description": "Additional ecosystem-specific properties",
+          "additionalProperties": true
+        }
+      }
+    },
+    "IntrospectionStatus": {
+      "type": "string",
+      "enum": ["complete", "partial", "pending", "failed"],
+      "description": "Status of ecosystem introspection"
+    }
+  }
+}

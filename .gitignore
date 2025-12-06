@@ -1,0 +1,22 @@
+# Rust / Cargo
+/target
+**/*.rs.bk
+
+# Local binaries and build outputs
+/bin
+/dist
+/build
+
+# Tooling and editor state
+.DS_Store
+.vscode
+.idea
+*.swp
+*.swo
+*.tmp
+*.log
+
+# Env and coverage artifacts
+.env
+/coverage
+/target

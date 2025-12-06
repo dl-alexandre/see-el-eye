@@ -1,0 +1,40 @@
+[package]
+name = "see-el-eye"
+version = "0.1.1"
+edition = "2024"
+description = "Fast, multi-language project introspection CLI with structured output."
+license = "MIT"
+repository = "https://github.com/see-el-eye/see-el-eye"
+homepage = "https://github.com/see-el-eye/see-el-eye"
+documentation = "https://github.com/see-el-eye/see-el-eye#readme"
+readme = "README.md"
+keywords = ["cli", "introspection", "metadata", "ecosystem", "project"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "cli"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1.0.100"
+chrono = { version = "0.4.42", features = ["clock"] }
+clap = { version = "4.5.51", features = ["derive"] }
+clap_complete = "4.5.3"
+ignore = "0.4.25"
+rayon = "1.10.0"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+serde_yaml = "0.9.34"
+sha2 = "0.10.9"
+thiserror = "2.0.17"
+tracing = "0.1.41"
+tracing-subscriber = "0.3.20"
+wait-timeout = "0.2.1"
+walkdir = "2.5.0"
+
+[dev-dependencies]
+insta = "1.43.2"
+tempfile = "3.23.0"

@@ -1,0 +1,83 @@
+name: Release on tag
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            shell: bash
+            asset_name: see-el-eye-linux-x86_64.tar.gz
+            package_cmd: >
+              mkdir -p artifacts &&
+              tar -czf artifacts/see-el-eye-linux-x86_64.tar.gz -C target/release cli
+            checksum_cmd: >
+              cd artifacts &&
+              shasum -a 256 see-el-eye-linux-x86_64.tar.gz > see-el-eye-linux-x86_64.tar.gz.sha256
+          - os: macos-latest
+            shell: bash
+            asset_name: see-el-eye-macos-universal.tar.gz
+            package_cmd: >
+              mkdir -p artifacts &&
+              tar -czf artifacts/see-el-eye-macos-universal.tar.gz -C target/release cli
+            checksum_cmd: >
+              cd artifacts &&
+              shasum -a 256 see-el-eye-macos-universal.tar.gz > see-el-eye-macos-universal.tar.gz.sha256
+          - os: windows-latest
+            shell: pwsh
+            asset_name: see-el-eye-windows-x86_64.zip
+            package_cmd: >
+              mkdir artifacts;
+              compress-archive -Path target\\release\\cli.exe -DestinationPath artifacts\\see-el-eye-windows-x86_64.zip
+            checksum_cmd: >
+              Get-FileHash -Algorithm SHA256 artifacts\\see-el-eye-windows-x86_64.zip |
+              ForEach-Object { $_.Hash + "  see-el-eye-windows-x86_64.zip" } |
+              Out-File -Encoding ascii artifacts\\see-el-eye-windows-x86_64.zip.sha256
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Rust
+        uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+          components: clippy,rustfmt
+      - name: Build release binary
+        run: cargo build --release
+      - name: Package artifact
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.package_cmd }}
+      - name: Generate checksum
+        shell: ${{ matrix.shell }}
+        run: ${{ matrix.checksum_cmd }}
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset_name }}
+          path: artifacts/${{ matrix.asset_name }}*
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: dist/**/*
+
